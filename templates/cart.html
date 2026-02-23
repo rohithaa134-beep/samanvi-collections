@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Bag – Samanvi Collections</title>
+  <meta name="description" content="Review your jewellery bag and checkout securely at Samanvi Collections." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <a href="/" style="text-decoration:none;display:flex;align-items:center;gap:0.5rem;color:inherit">
+        <span class="brand-icon">💎</span>
+        <span class="brand-name">Samanvi Collections</span>
+      </a>
+    </div>
+    <a href="/" class="cart-btn" style="margin-left:auto">← Continue Shopping</a>
+  </nav>
+
+  <div class="container" style="padding-top:2rem">
+    <h1 class="section-title">Your Jewellery Bag <span class="product-count">{{ cart_count }} items</span></h1>
+
+    {% if cart_items %}
+    <div class="cart-layout">
+
+      <!-- Cart Items -->
+      <div class="cart-items">
+        {% for item in cart_items %}
+        <div class="cart-card" id="cart-item-{{ item.product_id }}">
+
+          <!-- Real thumbnail from img_url -->
+          <div class="cart-img">
+            <img src="{{ item.img_url }}" alt="{{ item.product_name }}" loading="lazy"
+              onerror="this.src='https://via.placeholder.com/90x90/1a0a10/c9a96e?text=J'" />
+          </div>
+
+          <div class="cart-details">
+            <p class="cart-category">{{ item.category }}</p>
+            <h3 class="cart-name">{{ item.product_name }}</h3>
+            <p class="cart-unit-price">₹{{ "%.2f" | format(item.price) }} each</p>
+            <div class="cart-actions">
+              <span class="qty-badge">Qty: {{ item.quantity }}</span>
+              <button class="remove-btn" data-id="{{ item.product_id }}"
+                onclick="removeFromCart(this.dataset.id)">Remove</button>
+            </div>
+          </div>
+
+          <div class="cart-subtotal">₹{{ "%.2f" | format(item.subtotal) }}</div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Order Summary -->
+      <div class="order-summary">
+        <h2>Order Summary</h2>
+        <div class="summary-row"><span>Subtotal</span><span>₹{{ "%.2f" | format(total) }}</span></div>
+        <div class="summary-row"><span>Shipping</span><span class="free">Free</span></div>
+        <div class="summary-row"><span>GST (3%)</span><span>₹{{ "%.2f" | format(total * 0.03) }}</span></div>
+        <div class="summary-divider"></div>
+        <div class="summary-row total"><span>Total</span><span>₹{{ "%.2f" | format(total * 1.03) }}</span></div>
+        <button class="checkout-btn"
+          onclick="alert('🎉 Order placed! Thank you for choosing Samanvi Collections. Your jewellery is on its way!')">
+          Place Order →
+        </button>
+        <p class="secure-badge">🔒 Secure Checkout · SSL Encrypted · Hallmark Certified</p>
+      </div>
+
+    </div>
+
+    {% else %}
+    <div class="empty-cart">
+      <span>💎</span>
+      <h2>Your bag is empty</h2>
+      <p>Discover our beautiful jewellery collection and add something you love.</p>
+      <a href="/" class="hero-cta">Explore Collections →</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">💎 Samanvi Collections</div>
+      <p>© 2026 Samanvi Collections. All rights reserved. Crafted with ❤️ for women.</p>
+      <div class="footer-links">
+        <a href="#">Privacy</a> · <a href="#">Terms</a> · <a href="#">Support</a> · <a href="#">About Us</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+
+</html>

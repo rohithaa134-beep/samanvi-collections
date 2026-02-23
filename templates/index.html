@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Samanvi Collections – Fine Women's Jewellery</title>
+  <meta name="description"
+    content="Samanvi Collections – Discover exquisite jewellery & ornaments for women. Necklaces, earrings, bangles, rings, anklets and more." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="brand-icon">💎</span>
+      <span class="brand-name">Samanvi Collections</span>
+    </div>
+    <form class="search-form" method="get" action="/">
+      <input type="text" name="search" class="search-input" placeholder="Search jewellery..." value="{{ search }}" />
+      <button class="search-btn" type="submit">🔍</button>
+    </form>
+    <a href="/cart" class="cart-btn">
+      <span>🛒</span>
+      <span>Bag</span>
+      <span class="cart-badge" id="cart-count">{{ cart_count }}</span>
+    </a>
+  </nav>
+
+  <!-- HERO BANNER -->
+  <section class="hero">
+    <div class="hero-content">
+      <p class="hero-sub">✦ New Collection 2026 ✦</p>
+      <h1 class="hero-title">Jewellery That Tells<br><span class="gradient-text">Your Story</span></h1>
+      <p class="hero-desc">Handcrafted ornaments, timeless elegance. Curated exclusively for the modern Indian woman.
+      </p>
+      <a href="#collections" class="hero-cta">Explore Collection →</a>
+    </div>
+    <div class="hero-graphic">💍</div>
+  </section>
+
+  <!-- TRUST STRIP -->
+  <div class="trust-strip">
+    <div class="trust-item"><span>✨</span> Hallmarked Gold & Silver</div>
+    <div class="trust-item"><span>📦</span> Free Delivery Above ₹999</div>
+    <div class="trust-item"><span>↩️</span> 15-Day Easy Returns</div>
+    <div class="trust-item"><span>🔒</span> Secure Payments</div>
+  </div>
+
+  <!-- CATEGORY TABS -->
+  <div class="container" id="collections">
+    <div class="categories" style="margin-top:2rem">
+      {% for cat in categories %}
+      <a href="/?category={{ cat }}{% if search %}&search={{ search }}{% endif %}"
+        class="cat-pill {% if selected_category == cat %}active{% endif %}">{{ cat }}</a>
+      {% endfor %}
+    </div>
+
+    <!-- PRODUCT GRID -->
+    <h2 class="section-title">
+      {% if search %}Results for "{{ search }}"
+      {% elif selected_category != "All" %}{{ selected_category }}
+      {% else %}Our Collection{% endif %}
+      <span class="product-count">{{ products|length }} pieces</span>
+    </h2>
+
+    <div class="product-grid">
+      {% for p in products %}
+      <div class="product-card" id="product-{{ p.product_id }}">
+        <div class="product-badge {{ p.badge | lower | replace(' ', '-') }}">{{ p.badge }}</div>
+
+        <!-- Real product image from img_url -->
+        <div class="product-image">
+          <img src="{{ p.img_url }}" alt="{{ p.product_name }}" loading="lazy"
+            onerror="this.src='https://via.placeholder.com/400x400/1a0a10/c9a96e?text=Jewellery'" />
+        </div>
+
+        <div class="product-info">
+          <p class="product-category">{{ p.category }}</p>
+          <h3 class="product-name">{{ p.product_name }}</h3>
+
+          <!-- Star rating built from avg_rating (out of 5) -->
+          <div class="product-rating">
+            <span class="stars">
+              {% for i in range(1, 6) %}
+              {% if p.avg_rating >= i %}★{% else %}☆{% endif %}
+              {% endfor %}
+            </span>
+            <span class="rating-val">{{ "%.1f" | format(p.avg_rating) }}</span>
+            <span class="reviews">({{ p.number_of_votes }})</span>
+          </div>
+
+          <div class="product-footer">
+            <span class="product-price">₹{{ "%.2f" | format(p.price) }}</span>
+            {% if p.product_id in cart and cart[p.product_id] > 0 %}
+            <div class="qty-ctrl" id="qty-ctrl-{{ p.product_id }}">
+              <button class="qty-btn qty-minus" onclick="changeQty({{ p.product_id }}, -1)">−</button>
+              <span class="qty-num" id="qty-num-{{ p.product_id }}">{{ cart[p.product_id] }}</span>
+              <button class="qty-btn qty-plus" onclick="changeQty({{ p.product_id }}, 1)">+</button>
+            </div>
+            {% else %}
+            <button class="add-btn" id="add-btn-{{ p.product_id }}" data-id="{{ p.product_id }}"
+              onclick="addToCart(this.dataset.id, this)">Add to Bag</button>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+      {% if not products %}
+      <div class="no-results">
+        <span>💎</span>
+        <p>No jewellery found for your search.</p>
+        <a href="/">Browse all collections</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">💎 Samanvi Collections</div>
+      <p>© 2026 Samanvi Collections. All rights reserved. Crafted with ❤️ for women.</p>
+      <div class="footer-links">
+        <a href="#">Privacy</a> · <a href="#">Terms</a> · <a href="#">Support</a> · <a href="#">About Us</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+
+</html>
